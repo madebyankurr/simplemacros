@@ -85,7 +85,6 @@ public class MacroScreens {
 
         @Override
         public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-            renderBackground(context, mouseX, mouseY, delta);
             context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 15, 0xFFFFFF);
             super.render(context, mouseX, mouseY, delta);
         }
@@ -190,7 +189,6 @@ public class MacroScreens {
 
         @Override
         public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-            renderBackground(context, mouseX, mouseY, delta);
             context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 15, 0xFFFFFF);
             context.drawTextWithShadow(textRenderer, Text.literal("Name:"), width / 2 - 100, 30, 0xAAAAAA);
             super.render(context, mouseX, mouseY, delta);
