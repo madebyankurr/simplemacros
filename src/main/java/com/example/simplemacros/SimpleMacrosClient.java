@@ -4,6 +4,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -83,10 +84,14 @@ public class SimpleMacrosClient implements ClientModInitializer {
         switch (step.type) {
             case SWITCH_SLOT -> {
                 int slot = Math.max(0, Math.min(8, step.value));
-                client.player.getInventory().selectedSlot = slot;
+                client.player.getInventory().setSelectedSlot(slot);
             }
-            case ATTACK -> client.doAttack();
-            case USE_ITEM -> client.doItemUse();
+            case ATTACK -> KeyBinding.onKeyPressed(
+                InputUtil.fromTranslationKey(client.options.attackKey.getBoundKeyTranslationKey())
+            );
+            case USE_ITEM -> KeyBinding.onKeyPressed(
+                InputUtil.fromTranslationKey(client.options.useKey.getBoundKeyTranslationKey())
+            );
             case WAIT_TICKS -> {}
         }
     }
