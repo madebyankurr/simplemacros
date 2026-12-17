@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SimpleMacrosClient implements ClientModInitializer {
-    private static MacroConfig config;
+    public static MacroConfig config;
     private static final List<MacroExecution> runningMacros = new ArrayList<>();
     private static int lastKeyStates = 0;
 
