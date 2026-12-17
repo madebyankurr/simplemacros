@@ -16,7 +16,7 @@ public class MacroScreens {
 
     public static class MacroListScreen extends Screen {
         private final Screen parent;
-        private List<MacroConfig.Macro> macros;
+        private MacroConfig config;
 
         public MacroListScreen(Screen parent) {
             super(Text.literal("Simple Macros"));
@@ -30,21 +30,25 @@ public class MacroScreens {
         }
 
         private void reloadMacros() {
-            MacroConfig config = MacroConfig.load();
-            this.macros = config.macros;
+            this.config = MacroConfig.load();
+            SimpleMacrosClient.config = this.config;
         }
 
         private void buildUI() {
             clearChildren();
             int y = 40;
+            List<MacroConfig.Macro> macros = config.macros;
             for (int i = 0; i < macros.size(); i++) {
                 final int index = i;
                 MacroConfig.Macro macro = macros.get(i);
                 int x = width / 2 - 150;
 
                 this.addDrawableChild(ButtonWidget.builder(Text.literal(macro.name), btn -> {
-                    client.setScreen(new MacroEditScreen(this, macro, saved -> {
-                        if (saved) reloadMacros();
+                    client.setScreen(new MacroEditScreen(this, config, macro, saved -> {
+                        if (saved) {
+                            config.save();
+                            SimpleMacrosClient.config = config;
+                        }
                         buildUI();
                     }));
                 }).dimensions(x, y, 100, 20).build());
@@ -55,13 +59,15 @@ public class MacroScreens {
 
                 this.addDrawableChild(ButtonWidget.builder(Text.literal(macro.enabled ? "ON" : "OFF"), btn -> {
                     macro.enabled = !macro.enabled;
-                    MacroConfig.load().save();
+                    config.save();
+                    SimpleMacrosClient.config = config;
                     buildUI();
                 }).dimensions(x + 200, y, 40, 20).build());
 
                 this.addDrawableChild(ButtonWidget.builder(Text.literal("X"), btn -> {
                     macros.remove(index);
-                    MacroConfig.load().save();
+                    config.save();
+                    SimpleMacrosClient.config = config;
                     buildUI();
                 }).dimensions(x + 250, y, 20, 20).build());
 
@@ -71,9 +77,13 @@ public class MacroScreens {
             this.addDrawableChild(ButtonWidget.builder(Text.literal("+ Add Macro"), btn -> {
                 MacroConfig.Macro newMacro = new MacroConfig.Macro("New Macro", GLFW.GLFW_KEY_UNKNOWN, true, new ArrayList<>());
                 macros.add(newMacro);
-                MacroConfig.load().save();
-                client.setScreen(new MacroEditScreen(this, newMacro, saved -> {
-                    if (saved) reloadMacros();
+                config.save();
+                SimpleMacrosClient.config = config;
+                client.setScreen(new MacroEditScreen(this, config, newMacro, saved -> {
+                    if (saved) {
+                        config.save();
+                        SimpleMacrosClient.config = config;
+                    }
                     buildUI();
                 }));
             }).dimensions(width / 2 - 150, y, 100, 20).build());
@@ -85,8 +95,8 @@ public class MacroScreens {
 
         @Override
         public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-            context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 15, 0xFFFFFF);
             super.render(context, mouseX, mouseY, delta);
+            context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 15, 0xFFFFFF);
         }
 
         @Override
@@ -97,15 +107,17 @@ public class MacroScreens {
 
     public static class MacroEditScreen extends Screen {
         private final MacroListScreen parent;
+        private final MacroConfig config;
         private final MacroConfig.Macro macro;
         private final Consumer<Boolean> onSave;
         private TextFieldWidget nameField;
         private int waitingForKey = -1;
         private final List<StepWidget> stepWidgets = new ArrayList<>();
 
-        public MacroEditScreen(MacroListScreen parent, MacroConfig.Macro macro, Consumer<Boolean> onSave) {
+        public MacroEditScreen(MacroListScreen parent, MacroConfig config, MacroConfig.Macro macro, Consumer<Boolean> onSave) {
             super(Text.literal("Edit Macro"));
             this.parent = parent;
+            this.config = config;
             this.macro = macro;
             this.onSave = onSave;
         }
@@ -165,7 +177,8 @@ public class MacroScreens {
             y += 30;
             addDrawableChild(ButtonWidget.builder(Text.literal("Save & Back"), btn -> {
                 macro.name = nameField.getText();
-                MacroConfig.load().save();
+                config.save();
+                SimpleMacrosClient.config = config;
                 onSave.accept(true);
                 client.setScreen(parent);
             }).dimensions(width / 2 - 100, y, 200, 20).build());
@@ -189,9 +202,9 @@ public class MacroScreens {
 
         @Override
         public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+            super.render(context, mouseX, mouseY, delta);
             context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 15, 0xFFFFFF);
             context.drawTextWithShadow(textRenderer, Text.literal("Name:"), width / 2 - 100, 30, 0xAAAAAA);
-            super.render(context, mouseX, mouseY, delta);
         }
 
         private String getKeyName(int keyCode) {
