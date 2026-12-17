@@ -1,0 +1,47 @@
+plugins {
+    id "fabric-loom" version "1.9-SNAPSHOT"
+    id "java"
+}
+
+group = "com.example.simplemacros"
+version = "1.0.0"
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = "Fabric"
+        url = "https://maven.fabricmc.net/"
+    }
+    maven {
+        name = "Terraformers"
+        url = "https://maven.terraformersmc.com/"
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modImplementation "io.github.prospector:modmenu:${project.modmenu_version}"
+    include "net.fabricmc:fabric-loader:${project.loader_version}"
+}
+
+loom {
+    mappings = "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementationRemap = true
+}
+
+tasks.named("remapJar") {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.named("build") {
+    dependsOn "remapJar"
+}

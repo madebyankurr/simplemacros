@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "simplemacros",
+  "version": "1.0.0",
+  "name": "Simple Macros",
+  "description": "A simple macro mod for Fabric",
+  "authors": ["Example"],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/simplemacros/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.example.simplemacros.SimpleMacrosClient"],
+    "modmenu": ["com.example.simplemacros.ModMenuIntegration"]
+  },
+  "mixins": [],
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*",
+    "modmenu": ">=17.0.0-beta.1"
+  }
+}
