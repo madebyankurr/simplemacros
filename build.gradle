@@ -1,27 +1,17 @@
 plugins {
-    id "fabric-loom" version "1.9-SNAPSHOT"
-    id "java"
+    id 'fabric-loom' version '1.9-SNAPSHOT'
+    id 'maven-publish'
 }
 
-group = "com.example.simplemacros"
-version = "1.0.0"
+version = project.mod_version
+group = project.maven_group
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
+base {
+    archivesName = project.archives_base_name
 }
 
 repositories {
-    mavenCentral()
-    maven {
-        name = "Fabric"
-        url = "https://maven.fabricmc.net/"
-    }
-    maven {
-        name = "Terraformers"
-        url = "https://maven.terraformersmc.com/"
-    }
+    maven { url = 'https://maven.terraformersmc.com/releases/' }
 }
 
 dependencies {
@@ -29,19 +19,22 @@ dependencies {
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    modImplementation "io.github.prospector:modmenu:${project.modmenu_version}"
-    include "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "com.terraformersmc:modmenu:${project.modmenu_version}"
 }
 
-loom {
-    mappings = "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-    modImplementationRemap = true
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
 }
 
-tasks.named("remapJar") {
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
 }
 
-tasks.named("build") {
-    dependsOn "remapJar"
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
 }
