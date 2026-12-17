@@ -1,11 +1,10 @@
 package com.example.simplemacros;
 
-import com.google.gson.JsonElement;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
@@ -51,7 +50,7 @@ public class MacroScreens {
                 }).dimensions(x, y, 100, 20).build());
 
                 String keyName = GLFW.glfwGetKeyName(macro.triggerKey, 0);
-                if (keyName == null) keyName = "Key " + macro.triggerKey;
+                if (keyName == null) keyName = macro.triggerKey == GLFW.GLFW_KEY_UNKNOWN ? "NONE" : "Key " + macro.triggerKey;
                 this.addDrawableChild(ButtonWidget.builder(Text.literal(keyName.toUpperCase()), btn -> {}).dimensions(x + 110, y, 80, 20).build());
 
                 this.addDrawableChild(ButtonWidget.builder(Text.literal(macro.enabled ? "ON" : "OFF"), btn -> {
@@ -103,7 +102,7 @@ public class MacroScreens {
         private final Consumer<Boolean> onSave;
         private TextFieldWidget nameField;
         private int waitingForKey = -1;
-        private List<StepWidget> stepWidgets = new ArrayList<>();
+        private final List<StepWidget> stepWidgets = new ArrayList<>();
 
         public MacroEditScreen(MacroListScreen parent, MacroConfig.Macro macro, Consumer<Boolean> onSave) {
             super(Text.literal("Edit Macro"));
@@ -114,6 +113,9 @@ public class MacroScreens {
 
         @Override
         protected void init() {
+            clearChildren();
+            stepWidgets.clear();
+
             nameField = new TextFieldWidget(textRenderer, width / 2 - 100, 40, 200, 20, Text.literal("Name"));
             nameField.setText(macro.name);
             nameField.setMaxLength(32);
@@ -171,8 +173,9 @@ public class MacroScreens {
         }
 
         @Override
-        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        public boolean keyPressed(KeyInput input) {
             if (waitingForKey >= 0) {
+                int keyCode = input.key();
                 if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
                     macro.triggerKey = GLFW.GLFW_KEY_UNKNOWN;
                 } else {
@@ -182,7 +185,7 @@ public class MacroScreens {
                 init();
                 return true;
             }
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            return super.keyPressed(input);
         }
 
         @Override
