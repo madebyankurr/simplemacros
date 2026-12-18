@@ -4,8 +4,12 @@
   "version": "1.0.0",
   "name": "Simple Macros",
   "description": "A simple macro mod for Fabric",
-  "authors": ["Example"],
-  "contact": {},
+  "authors": ["Ankur"],
+  "contact": {
+    "homepage": "https://github.com/madebyankurr/simplemacros",
+    "sources": "https://github.com/madebyankurr/simplemacros",
+    "issues": "https://github.com/madebyankurr/simplemacros/issues"
+  },
   "license": "MIT",
   "icon": "assets/simplemacros/icon.png",
   "environment": "client",
